@@ -1,7 +1,7 @@
 
-## Block 1 FINAL — accelerators vs frame drop (Oct 24 2026; Kaggle 2xT4 fp16, 11 cells, 57 min, quota 5h42/30h)
-Tables: `results/block1_final/block1_final_tables.md` (+ final_main_table.csv, final_paired_deltas.csv, final_far_vs_near.csv);
-plot `results/block1_final/acc_vs_flops_final.png`; script `scripts/block1_final.py`. Verified: 70 windows/cell, same
+## Block 1 final: accelerators vs frame drop (Oct 24 2026; Kaggle 2xT4 fp16, 11 cells, 57 min, quota 5h42/30h)
+Tables: `results/final/final_tables.md` (+ final_main_table.csv, final_paired_deltas.csv, final_far_vs_near.csv);
+plot `results/final/acc_vs_flops_final.png`; script `scripts/final_tables.py`. Verified: 70 windows/cell, same
 scored frames (0,4..28), 0 NaN, run_meta present. Decision set: turning excluded (weak), AUC without stationary; scene CIs.
 
 Verdict:

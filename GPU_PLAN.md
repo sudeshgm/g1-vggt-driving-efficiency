@@ -1,4 +1,4 @@
-# Block 1 GPU run plan (DRAFT — nothing sent/run on GPU yet)
+# Block 1 GPU run plan (draft: nothing sent or run on GPU yet)
 
 Hardware: Kaggle 2x T4 16 GB (sm75). fp16 only (no bf16); torch SDPA (mem-efficient/math kernels on sm75, no
 FlashAttention-2); `--attn xformers` fallback. Weights facebook/VGGT-1B: NON-COMMERCIAL, research use only.
@@ -8,10 +8,10 @@ Speed-ups not measured on sm80+ are reported as **calculated (analytic FLOPs)**,
 1. Main table: method alone at budgets 0.5/0.25/0.1; unreachable cells = "not reachable (min = x)". A separate,
    labelled **combo column** (accelerator + frame drop) fills 0.25/0.1. Stop rule judged on the main table only.
 2. AVGGT = **our reimplementation** (g1/avggt.py), FLOPs calculated.
-3. GitHub repo: NOT created (needs the owner's approval — see report).
+3. GitHub repo: NOT created (needs the owner's approval; see report).
 4. >80 m: reported (coverage, n) but not scored. Far-field test = 40–80 m band. Primary CIs = scene-level bootstrap.
 
-## Step 1 — controls (self-contained tarball)
+## Step 1: controls (self-contained tarball)
 `./g1_kaggle_controls.tar` -> upload as PRIVATE Kaggle dataset `g1-kaggle-controls`. In a 2xT4 notebook (internet ON for the HF weight download):
 ```bash
 cp -r /kaggle/input/g1-kaggle-controls/g1_kaggle_controls /kaggle/working/ 2>/dev/null || tar xf /kaggle/input/g1-kaggle-controls/g1_kaggle_controls.tar -C /kaggle/working
@@ -19,11 +19,11 @@ cd /kaggle/working/g1_kaggle_controls && bash run_controls.sh sdpa      # fallba
 ```
 Runs dense_N32, dense_N16, dense_N8, dense_res0.5, dense_res0.25 over 70 windows (GPU0/GPU1 in parallel), a
 10-window timing repeat of N32, then scores. Disk: weights 4.7 GB + bundle 0.4 GB + preds ~1.5 GB < 20 GB.
-**Return to us:** `g1_controls_outputs.tgz` (results/block1/{per_window,summary,delta_vs_dense}.csv,
+**Return to us:** `g1_controls_outputs.tgz` (results/controls/{per_window,summary,delta_vs_dense}.csv,
 preds/*/run_meta.json with GPU name/torch/CUDA/per-window secs+peak mem, logs_*.txt) and, if space allows,
 `preds/` npz (~1.5 GB) for re-scoring.
 
-## Step 2 — accelerators (`g1_kaggle_accel.tar`, `run_accel_all.sh smoke` then `full`)
+## Step 2: accelerators (`g1_kaggle_accel.tar`, `run_accel_all.sh smoke` then `full`)
 FLOP model replaced (g1/flops_accel.py): FastVGGT, GoToHunt and AVGGT shrink ONLY the global attention matmuls (qkv/proj/MLP
 stay full), so K/V-only methods floor at ~0.46 at N32; Co-Me also merges before MLP. Plan (manifests/accel_plan.json):
 
@@ -36,10 +36,10 @@ stay full), so K/V-only methods floor at ~0.46 at N32; Co-Me also merges before 
 | avggt 0.25/N16 | sigma 9, t_early 9 (our reimpl.) | 0.247 | yes |
 
 Co-Me on T4: pure-PyTorch port of the official direct mode (numerically exact at threshold 0 vs stock VGGT); the sm80+
-fused kernels are NOT used, so T4 wall-clock for Co-Me is not representative — speed claim only from the Modal A100 check.
+fused kernels are NOT used, so T4 wall-clock for Co-Me is not representative. Take the speed claim only from the Modal A100 check.
 
-## Step 3 — Modal A100 check (Co-Me only, < 20 min)
-Goal: one sm80 data point — does Co-Me's fused kernel build and what is its measured vs analytic speed-up at N=32.
+## Step 3: Modal A100 check (Co-Me only, < 20 min)
+Goal: one sm80 data point. Does Co-Me's fused kernel build, and what is its measured vs analytic speed-up at N=32?
 ```bash
 # modal run (A100-40GB, image nvidia/cuda:12.8-devel + torch cu128), budget 20 min hard timeout
 git clone https://github.com/co-me-tokens/CoMe && cd CoMe && <build kernels per README>   # ~8 min

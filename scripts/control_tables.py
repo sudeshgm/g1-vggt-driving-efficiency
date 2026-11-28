@@ -1,10 +1,10 @@
 """Block-1 controls: verification + results table + motion breakdown + accuracy-vs-FLOP plot.
-Inputs: results/block1/{per_window,summary}.csv (score.py), flop_table.csv, preds/*/run_meta.json (T4)."""
+Inputs: results/controls/{per_window,summary}.csv (score.py), flop_table.csv, preds/*/run_meta.json (T4)."""
 import csv, json, glob, os, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from g1.flops import vggt_flops, ratio, Cfg
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-O = "results/block1"; META = sys.argv[1] if len(sys.argv) > 1 else "./g1_preds/preds"
+O = "results/controls"; META = sys.argv[1] if len(sys.argv) > 1 else "./g1_preds/preds"
 CF = {"dense_N32": Cfg(32, 1.0), "dense_N16": Cfg(16, 1.0), "dense_N8": Cfg(8, 1.0), "dense_res0.5": Cfg(32, .5), "dense_res0.25": Cfg(32, .25)}
 LBL = {"dense_N32": "N32 (dense)", "dense_N16": "N16", "dense_N8": "N8", "dense_res0.5": "res0.5", "dense_res0.25": "res0.25"}
 base = Cfg(32, 1.0); FR = {c: ratio(v, base) for c, v in CF.items()}
@@ -44,7 +44,7 @@ for c in CF:
              **{m[0] + "_hi": float(o[m[0] + "_scene_hi"]) for m in M}, cov_80inf=float(o["cov_80-inf"]), t4_secs=s, speedup_calc=1 / FR[c], peak_gib=pk)
     rows.append(r)
     md.append("| " + " | ".join([LBL[c], f"{FR[c]:.3f}"] + [cell(o, m[0], m[2]) for m in M] + [f"{float(o['cov_80-inf']):.3f}", f"{s:.2f}", f"{1/FR[c]:.1f}x", f"{pk:.2f}"]) + " |")
-with open(f"{O}/block1_controls_table.csv", "w") as fh:
+with open(f"{O}/controls_table.csv", "w") as fh:
     w = csv.DictWriter(fh, fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
 # motion breakdown
 mb = ["| config | state | n win (scenes) | " + " | ".join(m[1] for m in M[:1] + M[2:4] + M[4:7]) + " | ATE m |", "|" + "---|" * 10]
@@ -57,15 +57,15 @@ for st in ["stationary", "straight", "turning", "other"]:
         cs_ = ["n/a (pose AUC undefined when stationary)" if (st == "stationary" and m[0] == "auc30") else cell(o, m[0], 3) for m in M[:1] + M[2:7]]
         tag = {"turning": "turning (WEAK: n=9/4 scenes; excluded from decision)", "stationary": "stationary (ATE+depth only)"}.get(st, st)
         mb.append(f"| {LBL[c]} | {tag} | {o['n_windows']} ({o['n_scenes']}) | " + " | ".join(cs_) + f" | {float(o['ate_m']):.3f} |")
-with open(f"{O}/block1_motion_breakdown.csv", "w") as fh:
+with open(f"{O}/motion_breakdown.csv", "w") as fh:
     w = csv.DictWriter(fh, fieldnames=mrows[0].keys()); w.writeheader(); w.writerows(mrows)
 dl = list(csv.DictReader(open(f"{O}/delta_vs_dense.csv")))
 dmd = ["| config | metric | delta vs N32 | scene 95% CI |", "|---|---|---|---|"] + [f"| {LBL.get(d['config'], d['config'])} | {d['metric']} | {float(d['delta_vs_dense_mean']):+.4f} | [{float(d['scene_ci_lo']):+.4f}, {float(d['scene_ci_hi']):+.4f}] |" for d in dl if d["config"] != "dense_N32"]
-S2 = "results/block1/stride2_check/delta_vs_dense.csv"
+S2 = "results/controls/stride2_check/delta_vs_dense.csv"
 s2md = ""
 if os.path.exists(S2):
     s2md = "\n\n## Extra check (NOT stop rule): N16 vs N32 on frames 0,2,...,30 (scene CI)\nNote: these are exactly N16's input frames, so this tests more scored frames, not recovery of skipped frames.\n\n| metric | delta | scene 95% CI |\n|---|---|---|\n" + "\n".join(f"| {d['metric']} | {float(d['delta_vs_dense_mean']):+.4f} | [{float(d['scene_ci_lo']):+.4f}, {float(d['scene_ci_hi']):+.4f}] |" for d in csv.DictReader(open(S2)) if d["config"] == "dense_N16")
-open(f"{O}/block1_tables.md", "w").write("## Main (all 70 windows / 10 scenes; scene-level 95% CI)\n\n" + "\n".join(md) +
+open(f"{O}/control_tables.md", "w").write("## Main (all 70 windows / 10 scenes; scene-level 95% CI)\n\n" + "\n".join(md) +
     f"\n\nTiming repeat N32 (10 windows): median {rep:.2f} s/window.\n\n## Delta vs dense N32 (paired, scene CI)\n\n" + "\n".join(dmd) +
     "\n\n## By motion label (decision uses all/straight/other/stationary; turning reported, weak, excluded; stationary: no AUC)\n\n" + "\n".join(mb) + s2md + "\n")
 # ---------- plot ----------
@@ -79,4 +79,4 @@ for a_, (k, t) in zip(ax, [("auc30", "Pose AUC@30 (higher better)"), ("absrel_40
     a_.set_xscale("log"); a_.set_xlabel("FLOP fraction of dense N32 (calculated)"); a_.set_title(t); a_.grid(alpha=.3)
 ax[0].legend(fontsize=7); ax[2].legend(fontsize=7)
 fig.suptitle("G1 Block 1 controls - VGGT-1B fp16 on T4, nuScenes-mini CAM_FRONT 32-frame windows (scene 95% CI)", fontsize=9)
-fig.tight_layout(); fig.savefig(f"{O}/acc_vs_flops.png", dpi=130); print(open(f"{O}/block1_tables.md").read())
+fig.tight_layout(); fig.savefig(f"{O}/acc_vs_flops.png", dpi=130); print(open(f"{O}/control_tables.md").read())

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # G1 Block-1 controls on Kaggle 2x T4 (sm75, fp16, SDPA). Self-contained: run from the extracted tarball root.
-# Usage: bash run_controls.sh [ATTN=sdpa|xformers]   Outputs: preds/<cfg>/*.npz + run_meta.json, results/block1/*.csv
+# Usage: bash run_controls.sh [ATTN=sdpa|xformers]   Outputs: preds/<cfg>/*.npz + run_meta.json, results/controls/*.csv
 set -euo pipefail
 ATTN=${1:-sdpa}
 cd "$(dirname "$0")"
@@ -23,6 +23,6 @@ else
 fi
 # timing repeat of the reference on an otherwise idle GPU (wall-clock is T4-only)
 run 0 dense_N32_timingrep --stride 1 --max_windows 10
-python scripts/score.py preds/dense_N32 preds/dense_N16 preds/dense_N8 preds/dense_res0.5 preds/dense_res0.25 --out results/block1
-tar czf g1_controls_outputs.tgz results/block1 preds/*/run_meta.json logs_*.txt
+python scripts/score.py preds/dense_N32 preds/dense_N16 preds/dense_N8 preds/dense_res0.5 preds/dense_res0.25 --out results/controls
+tar czf g1_controls_outputs.tgz results/controls preds/*/run_meta.json logs_*.txt
 echo "DONE -> g1_controls_outputs.tgz (+ preds/ npz if requested)"

@@ -3,7 +3,7 @@ import csv, sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from g1.flops import *
 from g1.avggt import avggt_kv_keep
-ref = vggt_flops(Cfg()); out = "results/block1"; rows = []
+ref = vggt_flops(Cfg()); out = "results/controls"; rows = []
 def row(table, name, c, budget="", note=""):
     f = vggt_flops(c); rows.append(dict(table=table, config=name, budget=budget, n_frames=c.n_frames, H=f["H"], W=f["W"],
         keep_global=round(c.keep_global, 4), kv_keep=round(c.kv_keep_global, 4), global_as_frame=c.n_global_as_frame,

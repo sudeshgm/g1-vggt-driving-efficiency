@@ -17,7 +17,7 @@
   ATE 0.10/0.17 m, AbsRel 0-15 m 0.10/0.13, 40-80 m 0.31/0.38 (dry-run only, not a result).
 
 ## Update 2026-10-23 — GPU controls returned (Kaggle 2x Tesla T4 sm75, torch 2.11.0+cu128, fp16 SDPA; 28m44s, exit 0)
-Tables: block1_tables.md / block1_controls_table.csv / block1_motion_breakdown.csv; plot: acc_vs_flops.png; checks: verification.txt.
+Tables: control_tables.md / controls_table.csv / motion_breakdown.csv; plot: acc_vs_flops.png; checks: verification.txt.
 Re-scored from preds (adds point-map error = mean ||p-g||/d_gt after Umeyama sim(3) of pred depth+K+pose points onto LiDAR world points);
 AUC/ATE/AbsRel identical to the Kaggle-side scoring (max diff 7e-14). 70 windows x 5 configs, same windows and same LiDAR px; no NaNs in scored columns.
 
@@ -52,7 +52,7 @@ So the cheap frame-drop control keeps far-field depth and pose, and an accelerat
     - AbsRel 40-80: +0.0005 [−0.0005, +0.0014]
     - point-map rel 40-80: −0.0003 [−0.0014, +0.0008]
   - Every CI includes 0. The frames 0,2,…,30 are still N16's own inputs, so this check doubles the number of scored frames but does not test recovery either.
-- **Stationary windows:** report ATE and depth only. AUC is "n/a" in block1_tables.md and block1_motion_breakdown.csv (auc_reported=False).
+- **Stationary windows:** report ATE and depth only. AUC is "n/a" in control_tables.md and motion_breakdown.csv (auc_reported=False).
 - **Turning:** reported but marked WEAK (9 windows, 4 scenes) and excluded from the decision (in_decision=False).
 - **Baselines to beat:** N16 (0.364) / N8 (0.148) at the 0.25 budget, and N8 at the 0.1 budget.
   - Accelerator configs: `scripts/run_accel.py --plan` writes manifests/accel_plan.json.
@@ -67,7 +67,7 @@ So the cheap frame-drop control keeps far-field depth and pose, and an accelerat
   (5e-7); merged-block fraction = threshold (0.354 vs 0.352).
 - FLOP plan recomputed with method-specific models: FastVGGT cannot reach any budget (merge saturates: 0.580/0.263/0.124);
   GoToHunt paper config can't (0.816/0.319/0.137) -> extra budget-forced "gotohunt_all" cell (0.497); Co-Me and AVGGT reach.
-- CPU 1-window scores (N8, half-res; not evidence, smoke only): results/block2_cpucheck/. Notable: all-layer GoToHunt K/V
+- CPU 1-window scores (N8, half-res; not evidence, smoke only): results/accelerator_cpucheck/. Notable: all-layer GoToHunt K/V
   downsampling degrades pose at small grids (t=3 all layers: |Δpose_enc| 0.92); paper layer range 2-8 keeps it (0.025).
   Co-Me at threshold 0.5 changes depth by 36% mean rel. on merged regions included (Co-Me's own eval masks merged regions;
   we score all pixels as pre-registered).

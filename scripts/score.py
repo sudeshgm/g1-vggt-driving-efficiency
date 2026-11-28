@@ -1,11 +1,11 @@
 """Score prediction dirs on the evaluation subset (idx%4==0) ONLY. Pose AUC@30 over all pairs of eval frames,
 ATE (sim3), depth AbsRel/delta by LiDAR range band with coverage (median scale per window), 95% bootstrap CIs over
 windows and over scenes (cluster bootstrap; PRIMARY CI = scene-level). >80 m band is REPORTED (coverage, n) but NOT SCORED
-(0.3% of LiDAR px, unmeasurable); far-field test uses 40-80 m. Usage: score.py preds/* --out results/block1"""
+(0.3% of LiDAR px, unmeasurable); far-field test uses 40-80 m. Usage: score.py preds/* --out results/controls"""
 import argparse, json, os, sys, csv, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from g1.metrics import *
-ap = argparse.ArgumentParser(); ap.add_argument("preds", nargs="+"); ap.add_argument("--out", default="results/block1")
+ap = argparse.ArgumentParser(); ap.add_argument("preds", nargs="+"); ap.add_argument("--out", default="results/controls")
 ap.add_argument("--manifest", default="manifests/windows.json"); a = ap.parse_args()
 W = {w["window_id"]: w for w in json.load(open(a.manifest))["windows"]}
 BANDS = ["0-15", "15-40", "40-80", "80-inf", "all"]; rows = []

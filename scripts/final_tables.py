@@ -1,13 +1,13 @@
 """Block-1 FINAL table: accelerators vs frame-drop baselines (pre-registered rules).
 Scored frames 0,4..28; >80 m reported not scored; scene-cluster bootstrap CIs (primary); decision set = all windows except
-turning (WEAK, excluded); AUC@30 additionally excludes stationary windows (AUC undefined). Inputs: results/block1_final/
+turning (WEAK, excluded); AUC@30 additionally excludes stationary windows (AUC undefined). Inputs: results/final/
 per_window.csv (score.py over dense controls + accel preds) and run_meta.json under argv[1]."""
 import csv, json, os, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from g1.metrics import bootstrap_ci
 from g1.flops import ratio, Cfg
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-O = "results/block1_final"; META = sys.argv[1] if len(sys.argv) > 1 else "./g1_preds/preds"
+O = "results/final"; META = sys.argv[1] if len(sys.argv) > 1 else "./g1_preds/preds"
 pw = list(csv.DictReader(open(f"{O}/per_window.csv"))); NB = 4000
 DENSE = {"dense_N32": ratio(Cfg(32, 1.)), "dense_N16": ratio(Cfg(16, 1.)), "dense_N8": ratio(Cfg(8, 1.)), "dense_res0.5": ratio(Cfg(32, .5)), "dense_res0.25": ratio(Cfg(32, .25))}
 ACC = sorted({r["config"] for r in pw} - set(DENSE)); meta = {}
@@ -88,7 +88,7 @@ L += ["", "## Decision", "",
       + ("**YES**: " + "; ".join(f"{c} vs {b}" for c, b, _ in verdict_beat) if verdict_beat else "**NO.**"),
       "", "Q2 — does any accelerator damage the far field (40-80 m) more than the near field (0-15 m) beyond the CI? "
       + ("**YES**: " + ", ".join(far) if far else "**NO.**")]
-open(f"{O}/block1_final_tables.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
+open(f"{O}/final_tables.md", "w").write("\n".join(L) + "\n"); print("\n".join(L))
 # plot
 fig, ax = plt.subplots(1, 3, figsize=(16, 4.8)); mk = dict(fastvggt="s", gotohunt="^", gotohunt_all="v", come="D", avggt="P"); col = dict(fastvggt="tab:purple", gotohunt="tab:olive", gotohunt_all="tab:gray", come="tab:orange", avggt="tab:blue")
 for a_, (m, lab, _) in zip(ax, [MET[0], MET[3], MET[2]]):

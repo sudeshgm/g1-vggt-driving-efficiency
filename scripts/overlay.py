@@ -7,5 +7,5 @@ z = np.load(f["depth_gt"]); img = Image.open("./data/" + f["file"])
 plt.figure(figsize=(16, 9)); plt.imshow(img)
 plt.scatter(z["u"], z["v"], c=z["d"].astype(float), s=1.5, cmap="turbo", vmin=0, vmax=80)
 plt.colorbar(label="LiDAR depth (m)"); plt.title(f"{w['window_id']} frame {f['idx']} lidar_dt={f['lidar_dt_us']/1e3:.1f} ms")
-os.makedirs("results/block1", exist_ok=True); p = f"results/block1/overlay_{w['window_id']}_f{f['idx']}.png"
+os.makedirs("results/controls", exist_ok=True); p = f"results/controls/overlay_{w['window_id']}_f{f['idx']}.png"
 plt.axis("off"); plt.savefig(p, dpi=80, bbox_inches="tight"); print(p)

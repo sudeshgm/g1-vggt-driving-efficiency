@@ -3,7 +3,7 @@
 **Verdict: KILL**, by the pre-registered rule. At matched or lower FLOPs, plain frame drop (feeding VGGT fewer frames) matches or beats every accelerator we tested. No accelerator damages far-field depth (40-80 m) more than near-field depth (0-15 m).
 
 Frozen result: tag [`block1-final`](https://github.com/sudeshgm/g1-vggt-driving-efficiency/tree/block1-final) (commit `884412e`).
-Source tables: [results/block1_final/block1_final_tables.md](block1_final/block1_final_tables.md), [final_main_table.csv](block1_final/final_main_table.csv), [final_paired_deltas.csv](block1_final/final_paired_deltas.csv), [final_far_vs_near.csv](block1_final/final_far_vs_near.csv), [summary.csv](block1_final/summary.csv), plot [acc_vs_flops_final.png](block1_final/acc_vs_flops_final.png). Controls: [results/block1/SUMMARY.md](block1/SUMMARY.md), [block1_tables.md](block1/block1_tables.md).
+Source tables: [results/final/final_tables.md](final/final_tables.md), [final_main_table.csv](final/final_main_table.csv), [final_paired_deltas.csv](final/final_paired_deltas.csv), [final_far_vs_near.csv](final/final_far_vs_near.csv), [summary.csv](final/summary.csv), plot [acc_vs_flops_final.png](final/acc_vs_flops_final.png). Controls: [results/controls/SUMMARY.md](controls/SUMMARY.md), [control_tables.md](controls/control_tables.md).
 
 Every number below is copied from those files. Brackets are 95% scene-level bootstrap CIs.
 
@@ -12,7 +12,7 @@ Every number below is copied from those files. Brackets are 95% scene-level boot
 - The question was whether VGGT speed-up methods hold up on driving video, where the camera mostly moves forward. We compared them at equal compute against the simplest option: using fewer frames.
 - Using fewer frames costs almost nothing. With 8 of 32 frames (0.148 of the FLOPs), every metric stays within the CI of the full 32-frame run.
 - FastVGGT, Co-Me and our AVGGT reimplementation are worse than frame drop beyond the CI on at least one metric, usually on several.
-- GoToHunt in its paper setting never reaches its FLOP budget. It ties frame drop on depth and the point map, with small "wins" that don't matter in practice: ATE is better by about 0.005 m, and in some cells AUC is better by about 0.001. The automatic Q1 check in block1_final_tables.md flags these as "YES". We count them as a tie, not a reason to continue, because the gains are far smaller than the cost of the extra complexity.
+- GoToHunt in its paper setting never reaches its FLOP budget. It ties frame drop on depth and the point map, with small "wins" that don't matter in practice: ATE is better by about 0.005 m, and in some cells AUC is better by about 0.001. The automatic Q1 check in final_tables.md flags these as "YES". We count them as a tie, not a reason to continue, because the gains are far smaller than the cost of the extra complexity.
 - GoToHunt forced onto all layers (to hit the 0.5 budget) collapses.
 - Far vs near: the "far worse beyond CI?" column is **no** in all 11 accelerator cells.
 
@@ -30,7 +30,7 @@ FLOP fractions are calculated (analytic), relative to dense N32 at 294x518, whic
 | res0.5 (N32) | 0.133 | 0.638 [0.625, 0.649] | 0.194 [0.101, 0.303] | 0.391 [0.349, 0.434] | 0.366 [0.303, 0.435] | 1.96 |
 | res0.25 (N32) | 0.030 | 0.471 [0.382, 0.541] | 2.140 [0.793, 3.907] | 0.716 [0.585, 0.834] | 0.601 [0.536, 0.672] | 0.61 |
 
-AbsRel by depth band (all 70 windows, from block1_final/summary.csv, state=all):
+AbsRel by depth band (all 70 windows, from final/summary.csv, state=all):
 
 | config | 0-15 m | 15-40 m | 40-80 m |
 |---|---|---|---|
@@ -39,7 +39,7 @@ AbsRel by depth band (all 70 windows, from block1_final/summary.csv, state=all):
 | dense N8 | 0.102 [0.092, 0.117] | 0.121 [0.106, 0.136] | 0.249 [0.198, 0.303] |
 | res0.5 | 0.181 [0.165, 0.198] | 0.181 [0.150, 0.215] | 0.374 [0.310, 0.444] |
 
-- **Frame drop:** N8 vs N32 paired deltas are all under 0.003 and every CI includes 0. For example, AbsRel 40-80 m is +0.001 [-0.002, +0.004] (block1/SUMMARY.md).
+- **Frame drop:** N8 vs N32 paired deltas are all under 0.003 and every CI includes 0. For example, AbsRel 40-80 m is +0.001 [-0.002, +0.004] (controls/SUMMARY.md).
 - **Resolution control:** res0.5 costs about the same as N8 (0.133 FLOPs) but is much worse. AUC@30 is −0.247 [0.168, 0.313] vs N32, AbsRel 40-80 m is +0.126 [+0.098, +0.159], and ATE roughly doubles. Lowering resolution is the wrong way to cut compute.
 
 ### Accelerators: FLOPs reached and paired deltas vs frame drop
@@ -62,7 +62,7 @@ Deltas are accelerator − baseline. A negative ΔAUC is worse. Positive ΔATE, 
 
 Notes:
 - AVGGT was not reachable at the 0.5 budget at N32 (minimum 0.515) or at N8 (minimum 0.121), so it has a single cell.
-- N8 always reaches lower FLOPs (0.148) than the N32 accelerator cells (0.495–0.816), yet it ties or beats them. For the full table, which also compares each cell against N16, see [block1_final_tables.md](block1_final/block1_final_tables.md).
+- N8 always reaches lower FLOPs (0.148) than the N32 accelerator cells (0.495–0.816), yet it ties or beats them. For the full table, which also compares each cell against N16, see [final_tables.md](final/final_tables.md).
 - Far minus near relative AbsRel change: no cell is worse beyond the CI. Examples:
   - Co-Me 0.1/N8: +1.6% [−16.4%, +17.6%]
   - AVGGT: +2.2% [−4.1%, +8.6%]
